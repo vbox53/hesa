@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>NEXORA · Settings</title>
+  <link rel="stylesheet" href="nexora-shared.css"/>
+  <style>
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:18px;max-width:880px;margin:0 auto;}
+.settings-nav .nav-item.active{background:rgba(139,47,201,.2);border-color:var(--brb);}
+.settings-panel{background:var(--glass);border:1px solid var(--br);border-radius:var(--r);padding:20px;}
+.settings-title{font-family:var(--fd);font-size:.85rem;font-weight:700;color:var(--tb);margin-bottom:16px;padding-bottom:9px;border-bottom:1px solid var(--br);}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(139,47,201,.08);}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:.74rem;color:var(--tl);}
+.setting-desc{font-size:.61rem;color:var(--td);margin-top:2px;}
+.toggle{width:42px;height:24px;background:rgba(139,47,201,.18);border:1px solid var(--br);border-radius:99px;position:relative;cursor:none;transition:all .28s;flex-shrink:0;}
+.toggle.on{background:var(--nv);border-color:var(--nv);box-shadow:0 0 8px rgba(139,47,201,.5);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--white);transition:all .28s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle.on::after{left:calc(100% - 19px);}
+.range-wrap{display:flex;align-items:center;gap:8px;}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;background:rgba(139,47,201,.2);outline:none;cursor:none;width:120px;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--nv),var(--mag));cursor:none;box-shadow:0 0 6px rgba(139,47,201,.5);}
+.range-val{font-size:.65rem;color:var(--tl);min-width:28px;text-align:right;}
+.logout-nav{background:none;width:100%;text-align:left;border:1px solid transparent;padding:8px 10px;border-radius:var(--r);color:var(--td);font-size:.72rem;display:flex;align-items:center;gap:9px;transition:all var(--tr);cursor:none;}
+.logout-nav:hover{color:var(--pink);background:rgba(157,23,77,.12);border-color:rgba(236,72,153,.2);}
+@media(max-width:680px){.settings-layout{grid-template-columns:1fr;}.settings-nav{display:flex;flex-wrap:wrap;gap:4px;}}
+  </style>
+</head>
+<body>
+<div id="cursor-dot"></div><div id="cursor-ring"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="crt-overlay" id="crtEl"></div>
+<div class="fog-layer"   id="fogEl"></div>
+<div class="vignette"></div>
+
+<header class="topbar">
+  <a href="home.html" class="logo-wrap" style="text-decoration:none"><span class="logo-text">NEXORA</span><span class="logo-sub">sanctuary</span></a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-breadcrumb"><span class="bc-icon">⚙</span><span class="bc-text">settings</span></div>
+  <nav class="topbar-nav">
+    <a href="home.html"          class="tn-btn" data-page="home">⌂ home</a>
+    <a href="chat.html"          class="tn-btn" data-page="chat">◎ chat</a>
+    <a href="forums.html"        class="tn-btn" data-page="forums">◈ forums</a>
+    <a href="profile.html"       class="tn-btn" data-page="profile">◇ profile</a>
+    <a href="settings.html"      class="tn-btn active" data-page="settings">⚙ settings</a>
+    <a href="notifications.html" class="tn-btn" data-page="notifications">◉ notifs</a>
+  </nav>
+  <div class="topbar-right">
+    <a href="notifications.html" class="tb-icon-btn"><span>◉</span><span class="tb-badge">3</span></a>
+    <div class="tb-profile" onclick="window.location.href='profile.html'">
+      <div class="tb-av" id="tbAv">?</div>
+      <div><div class="tb-name" id="tbName">—</div><div class="tb-status"><span class="status-dot"></span>online</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout-full">
+  <div style="padding:18px 18px 8px;max-width:880px;margin:0 auto">
+    <div style="font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--tb)">⚙ SETTINGS</div>
+    <div style="font-size:.68rem;color:var(--td);margin-top:3px">customise your nexora experience</div>
+  </div>
+  <div class="settings-layout">
+    <!-- Settings nav -->
+    <div class="settings-nav" style="display:flex;flex-direction:column;gap:3px">
+      <button class="nav-item active" onclick="showTab('appearance',this)"><span class="nav-icon">🎨</span><span class="nav-label">Appearance</span></button>
+      <button class="nav-item" onclick="showTab('notifications',this)"><span class="nav-icon">◉</span><span class="nav-label">Notifications</span></button>
+      <button class="nav-item" onclick="showTab('privacy',this)"><span class="nav-icon">🔒</span><span class="nav-label">Privacy</span></button>
+      <button class="nav-item" onclick="showTab('audio',this)"><span class="nav-icon">🔊</span><span class="nav-label">Audio</span></button>
+      <button class="nav-item" onclick="showTab('account',this)"><span class="nav-icon">◇</span><span class="nav-label">Account</span></button>
+      <div style="height:1px;background:var(--br);margin:8px 0"></div>
+      <a href="home.html"    class="nav-item"><span class="nav-icon">⌂</span><span class="nav-label">home</span></a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">profile</span></a>
+      <button class="logout-nav" onclick="NX.logout()"><span class="nav-icon">⏏</span><span class="nav-label">logout</span></button>
+    </div>
+    <!-- Settings content -->
+    <div class="settings-panel" id="settingsPanel"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-icon" id="toastIcon">⚙</div><div class="toast-body"><div class="toast-title" id="toastTitle">NEXORA</div><div class="toast-msg" id="toastMsg"></div></div></div>
+<script src="nexora-core.js"></script>
+<script>
+'use strict';
+var user = NX.requireAuth(); if(!user) throw new Error('auth');
+NX.initCursor(); NX.initCanvas(); NX.populateNav('settings');
+var tbN=document.getElementById('tbName'); if(tbN) tbN.textContent=user.username;
+var tbA=document.getElementById('tbAv');  if(tbA) tbA.textContent=user.username.charAt(0).toUpperCase();
+
+var SETTINGS_KEY = 'nx_settings';
+function getSaved(){ try{ return JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; } catch(e){ return {}; } }
+function saveSetting(k,v){ var s=getSaved(); s[k]=v; localStorage.setItem(SETTINGS_KEY,JSON.stringify(s)); }
+
+var TABS = {
+  appearance:[
+    {k:'crt',    label:'CRT Scanlines',     desc:'retro CRT monitor scanline effect',      default:true},
+    {k:'fog',    label:'Fog Overlay',        desc:'atmospheric fog layer',                  default:true},
+    {k:'particles',label:'Particle Effects', desc:'background floating star particles',     default:true},
+    {k:'cursor', label:'Custom Cursor',      desc:'neon glow cursor & trail particles',     default:true},
+    {k:'glowBorders',label:'Glowing Borders',desc:'animated neon borders on panels',        default:true},
+    {k:'animations',label:'Animations',      desc:'page entry and hover animations',        default:true},
+  ],
+  notifications:[
+    {k:'n_chat',   label:'Chat Messages',    desc:'notify when you receive a chat message', default:true},
+    {k:'n_replies',label:'Post Replies',     desc:'notify on comments to your posts',       default:true},
+    {k:'n_likes',  label:'Post Likes',       desc:'notify when someone likes your post',    default:false},
+    {k:'n_friends',label:'Friend Requests',  desc:'notify on new friend requests',          default:true},
+    {k:'n_sound',  label:'Notification Sound',desc:'play a sound for notifications',        default:false},
+  ],
+  privacy:[
+    {k:'p_online', label:'Show Online Status', desc:'others can see you\'re online',        default:true},
+    {k:'p_profile',label:'Public Profile',     desc:'anyone can view your profile page',    default:true},
+    {k:'p_members',label:'Appear in Members',  desc:'show in the online members list',      default:true},
+    {k:'p_activity',label:'Activity Feed',     desc:'your activity shows in others\' feeds',default:true},
+  ],
+  audio:[
+    {k:'a_music',  label:'Ambient Music',     desc:'background atmospheric music player',   default:true,  type:'toggle'},
+    {k:'a_volume', label:'Music Volume',      desc:'ambient music volume level',            default:40,    type:'range', min:0,max:100},
+    {k:'a_notif',  label:'Notification Sounds',desc:'subtle sound on notifications',       default:false, type:'toggle'},
+    {k:'a_hover',  label:'Hover Sounds',      desc:'subtle sound on button hover',         default:false, type:'toggle'},
+  ],
+  account: null,
+};
+
+function showTab(tab, btn){
+  document.querySelectorAll('.settings-nav .nav-item, .settings-nav button').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  var panel = document.getElementById('settingsPanel');
+  var saved = getSaved();
+  if(tab === 'account'){
+    panel.innerHTML = buildAccountTab();
+    return;
+  }
+  var items = TABS[tab];
+  if(!items){ panel.innerHTML='<div style="color:var(--td);font-size:.75rem">coming soon~</div>'; return; }
+  panel.innerHTML = '<div class="settings-title">'+tab.toUpperCase()+' SETTINGS</div>' +
+    items.map(function(s){
+      var val = saved[s.k] !== undefined ? saved[s.k] : s.default;
+      if(s.type === 'range'){
+        return '<div class="setting-row"><div><div class="setting-label">'+s.label+'</div><div class="setting-desc">'+s.desc+'</div></div>'+
+          '<div class="range-wrap"><input type="range" min="'+(s.min||0)+'" max="'+(s.max||100)+'" value="'+val+'" id="range-'+s.k+'" oninput="onRange(\''+s.k+'\',this)"><span class="range-val" id="rv-'+s.k+'">'+val+'</span></div></div>';
+      }
+      return '<div class="setting-row"><div><div class="setting-label">'+s.label+'</div><div class="setting-desc">'+s.desc+'</div></div>'+
+        '<div class="toggle'+(val?' on':'')+'" id="tog-'+s.k+'" onclick="toggleSetting(\''+s.k+'\',this)"></div></div>';
+    }).join('');
+}
+
+function toggleSetting(k, el){
+  el.classList.toggle('on');
+  var on = el.classList.contains('on');
+  saveSetting(k, on);
+  applySetting(k, on);
+  NX.toast('⚙', k.replace(/[_a-z]/g,function(m){ return m==='_'?' ':m.toUpperCase(); })+': '+(on?'enabled':'disabled'));
+}
+function onRange(k, input){
+  var v=parseInt(input.value);
+  saveSetting(k, v);
+  var rv=document.getElementById('rv-'+k); if(rv) rv.textContent=v;
+  applySetting(k, v);
+}
+function applySetting(k, v){
+  if(k==='crt')     { var el=document.getElementById('crtEl'); if(el) el.style.display=v?'':'none'; }
+  if(k==='fog')     { var el=document.getElementById('fogEl'); if(el) el.style.display=v?'':'none'; }
+  if(k==='cursor')  { var d=document.getElementById('cursor-dot'),r=document.getElementById('cursor-ring'); if(d) d.style.display=v?'':'none'; if(r) r.style.display=v?'':'none'; }
+  if(k==='a_music') { if(!v&&NX.Music.isPlaying()) NX.Music.toggle(); }
+  if(k==='a_volume'){ NX.Music.setVolume(v/1000); }
+}
+
+function buildAccountTab(){
+  var u = NX.DB.getUsers().find(function(x){ return x.username===user.username; })||user;
+  return '<div class="settings-title">ACCOUNT SETTINGS</div>'+
+  '<div class="setting-row"><div><div class="setting-label">Username</div><div class="setting-desc">'+u.username+'</div></div>'+
+    '<button class="btn-ghost" style="padding:5px 12px;font-size:.62rem" onclick="NX.toast(\'◇\',\'change username in profile page~\')">change</button></div>'+
+  '<div class="setting-row"><div><div class="setting-label">Email</div><div class="setting-desc">'+u.email+'</div></div>'+
+    '<button class="btn-ghost" style="padding:5px 12px;font-size:.62rem" onclick="NX.toast(\'◇\',\'email change coming soon~\')">change</button></div>'+
+  '<div class="setting-row"><div><div class="setting-label">Password</div><div class="setting-desc">change your password</div></div>'+
+    '<button class="btn-ghost" style="padding:5px 12px;font-size:.62rem" onclick="NX.toast(\'◇\',\'password reset email sent~\')">reset</button></div>'+
+  '<div class="setting-row"><div><div class="setting-label">Joined</div><div class="setting-desc">'+new Date(u.joined||Date.now()).toLocaleDateString('en',{month:'long',day:'numeric',year:'numeric'})+'</div></div></div>'+
+  '<div class="setting-row"><div><div class="setting-label">Void Points</div><div class="setting-desc">'+(u.points||0).toLocaleString()+' pts earned</div></div></div>'+
+  '<div style="margin-top:20px;display:flex;gap:10px">'+
+    '<button class="btn-danger" onclick="NX.logout()" style="padding:9px 16px;font-size:.65rem">⏏ logout</button>'+
+    '<button class="btn-danger" onclick="confirmDelete()" style="padding:9px 16px;font-size:.65rem">🗑 delete account</button>'+
+  '</div>';
+}
+
+function confirmDelete(){
+  if(confirm('Are you sure? This will delete your account and all posts.')){
+    var users = NX.DB.getUsers().filter(function(u){ return u.username!==user.username; });
+    NX.DB.saveUsers(users);
+    var posts = NX.DB.getPosts().filter(function(p){ return p.author!==user.username; });
+    NX.DB.savePosts(posts);
+    NX.DB.clearSession();
+    window.location.href='hasa.html';
+  }
+}
+
+/* Apply saved settings on load */
+(function applyAll(){
+  var saved=getSaved();
+  Object.keys(saved).forEach(function(k){ applySetting(k, saved[k]); });
+})();
+
+showTab('appearance', document.querySelector('.settings-nav button'));
+</script>
+
+<script src="nexora-core.js"></script>
+<script src="nexora-cursor.js"></script>
+</body>
+</html>

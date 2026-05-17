@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>NEXORA · Chat</title>
+  <link rel="stylesheet" href="nexora-shared.css"/>
+  <link rel="stylesheet" href="chat.css"/>
+</head>
+<body>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="crt-overlay"></div>
+<div class="fog-layer"></div>
+<div class="vignette"></div>
+
+<!-- TOP NAR -->
+<header class="topbar">
+  <a href="home.html" class="logo-wrap" style="text-decoration:none">
+    <span class="logo-text">NEXORA</span>
+    <span class="logo-sub">sanctuary</span>
+  </a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-breadcrumb"><span class="bc-icon">◎</span><span class="bc-text">chat rooms</span></div>
+  <nav class="topbar-nav">
+    <a href="home.html"          class="tn-btn" data-page="home">⌂ home</a>
+    <a href="chat.html"          class="tn-btn active" data-page="chat">◎ chat</a>
+    <a href="forums.html"        class="tn-btn" data-page="forums">◈ forums</a>
+    <a href="friends.html"       class="tn-btn" data-page="friends">♡ friends</a>
+    <a href="profile.html"       class="tn-btn" data-page="profile">◇ profile</a>
+    <a href="settings.html"      class="tn-btn" data-page="settings">⚙ settings</a>
+    <a href="notifications.html" class="tn-btn" data-page="notifications">◉ notifs</a>
+  </nav>
+  <div class="topbar-right">
+    <a href="notifications.html" class="tb-icon-btn"><span>◉</span><span class="tb-badge" id="notifCount">3</span></a>
+    <div class="tb-profile" onclick="window.location.href='profile.html'">
+      <div class="tb-av" id="tbAv">?</div>
+      <div><div class="tb-name" id="tbName">loading…</div><div class="tb-status"><span class="status-dot"></span>online</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- CHAT LAYOUT -->
+<div class="chat-layout">
+
+  <!-- ── Rooms sidebar ── -->
+  <aside class="rooms-sidebar">
+    <div class="rs-section">◈ ROOMS</div>
+    <div class="room-btn active" data-room="general"  onclick="switchRoom('general',this)"># general<span class="room-unread" id="unread-general">4</span></div>
+    <div class="room-btn"        data-room="anime"    onclick="switchRoom('anime',this)"># anime-talk</div>
+    <div class="room-btn"        data-room="gaming"   onclick="switchRoom('gaming',this)"># gaming</div>
+    <div class="room-btn"        data-room="music"    onclick="switchRoom('music',this)"># music-recs</div>
+    <div class="room-btn"        data-room="3am"      onclick="switchRoom('3am',this)"># 3am-talks</div>
+    <div class="rs-section" style="margin-top:14px">◆ DIRECT</div>
+    <div class="room-btn" onclick="NX.toast('◎','DM: yuki~')">@ yuki<span class="room-unread">1</span></div>
+    <div class="room-btn" onclick="NX.toast('◎','DM: cloudie~')">@ cloudie</div>
+    <div class="room-btn" onclick="NX.toast('◎','DM: kiro~')">@ kiro</div>
+    <div class="rs-section" style="margin-top:14px">◇ NAV</div>
+    <a href="home.html"    class="room-btn">⌂ home</a>
+    <a href="profile.html" class="room-btn">◇ profile</a>
+    <a href="settings.html"class="room-btn">⚙ settings</a>
+    <button class="room-btn logout-btn" onclick="NX.logout()">⏏ logout</button>
+  </aside>
+
+  <!-- ── Main chat ── -->
+  <main class="chat-main">
+    <div class="chat-header">
+      <div>
+        <div class="chat-room-title" id="chatRoomTitle"># general</div>
+        <div class="chat-room-desc"  id="chatRoomDesc">talk about anything and everything · 97 online</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn-ghost" style="padding:5px 12px;font-size:.62rem" onclick="NX.toast('🔍','search in channel~')">🔍 search</button>
+        <button class="btn-ghost" style="padding:5px 12px;font-size:.62rem" onclick="NX.toast('📌','pinned messages~')">📌 pinned</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="chat-typing" id="chatTyping" style="display:none">
+      <span id="typingUser">yuki</span> is typing
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="chat-input-row">
+        <input type="file" id="chatImgInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none"/>
+        <button class="chat-attach" id="chatAttachBtn" title="send image">📷</button>
+        <div class="chat-input-wrap">
+          <input type="text" id="chatInput" placeholder="type a message to #general…" onkeydown="if(event.key==='Enter'){sendMessage();}"/>
+        </div>
+        <div style="position:relative">
+          <button class="chat-emoji-btn">😊</button>
+          <div class="emoji-panel" id="emojiPanel"></div>
+        </div>
+        <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Users sidebar ── -->
+  <aside class="users-sidebar">
+    <div class="us-header">ONLINE — <span id="usOnlineCount">97</span></div>
+    <div id="usersList"></div>
+  </aside>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><div class="toast-icon" id="toastIcon">◎</div><div class="toast-body"><div class="toast-title" id="toastTitle">NEXORA</div><div class="toast-msg" id="toastMsg"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="nexora-supabase.js"></script>
+<script src="nexora-social.js"></script>
+<script src="nexora-cursor.js"></script>
+<script src="nexora-core.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>

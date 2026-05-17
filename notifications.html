@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>NEXORA · Notifications</title>
+  <link rel="stylesheet" href="nexora-shared.css"/>
+  <style>
+.notif-list{display:flex;flex-direction:column;gap:8px;padding:18px;max-width:700px;margin:0 auto;}
+.notif-card{background:var(--glass);border:1px solid var(--br);border-radius:var(--r);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;transition:all var(--tr);animation:pageIn .35s ease both;position:relative;overflow:hidden;}
+.notif-card:hover{border-color:var(--brb);box-shadow:var(--sh);}
+.notif-card.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--nv),var(--mag));}
+.notif-card.unread{background:rgba(139,47,201,.08);}
+.notif-icon{font-size:1.3rem;flex-shrink:0;width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:rgba(139,47,201,.14);border:1px solid var(--br);border-radius:2px;}
+.notif-body{flex:1;min-width:0;}
+.notif-text{font-size:.75rem;color:var(--tl);line-height:1.55;}
+.notif-text strong{color:var(--bright);}
+.notif-time{font-size:.6rem;color:var(--td);margin-top:4px;display:flex;align-items:center;gap:6px;}
+.notif-dismiss{background:none;border:none;color:var(--td);font-size:.82rem;flex-shrink:0;transition:color var(--tr);cursor:none;}
+.notif-dismiss:hover{color:var(--pink);}
+.notif-filters{display:flex;gap:6px;padding:18px 18px 8px;max-width:700px;margin:0 auto;}
+.nf-btn{padding:5px 14px;background:rgba(139,47,201,.1);border:1px solid var(--br);border-radius:99px;color:var(--td);font-size:.65rem;cursor:none;transition:all var(--tr);}
+.nf-btn.active,.nf-btn:hover{background:var(--nv);color:var(--white);border-color:var(--nv);}
+.notif-empty{text-align:center;padding:40px;color:var(--td);font-size:.78rem;font-family:var(--fd);}
+  </style>
+</head>
+<body>
+<div id="cursor-dot"></div><div id="cursor-ring"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="crt-overlay"></div><div class="fog-layer"></div><div class="vignette"></div>
+
+<header class="topbar">
+  <a href="home.html" class="logo-wrap" style="text-decoration:none"><span class="logo-text">NEXORA</span><span class="logo-sub">sanctuary</span></a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-breadcrumb"><span class="bc-icon">◉</span><span class="bc-text">notifications</span></div>
+  <nav class="topbar-nav">
+    <a href="home.html"          class="tn-btn" data-page="home">⌂ home</a>
+    <a href="chat.html"          class="tn-btn" data-page="chat">◎ chat</a>
+    <a href="forums.html"        class="tn-btn" data-page="forums">◈ forums</a>
+    <a href="profile.html"       class="tn-btn" data-page="profile">◇ profile</a>
+    <a href="settings.html"      class="tn-btn" data-page="settings">⚙ settings</a>
+    <a href="notifications.html" class="tn-btn active" data-page="notifications">◉ notifs</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="tb-profile" onclick="window.location.href='profile.html'">
+      <div class="tb-av" id="tbAv">?</div>
+      <div><div class="tb-name" id="tbName">—</div><div class="tb-status"><span class="status-dot"></span>online</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout-full">
+  <div style="padding:18px 18px 4px;max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--tb)">◉ NOTIFICATIONS</div>
+      <div style="font-size:.65rem;color:var(--td);margin-top:2px"><span id="unreadCount">3</span> unread</div>
+    </div>
+    <button class="btn-ghost" style="padding:6px 14px;font-size:.64rem" onclick="markAllRead()">✓ mark all read</button>
+  </div>
+
+  <div class="notif-filters">
+    <button class="nf-btn active" onclick="filterNotifs('all',this)">all</button>
+    <button class="nf-btn" onclick="filterNotifs('likes',this)">💜 likes</button>
+    <button class="nf-btn" onclick="filterNotifs('comments',this)">💬 comments</button>
+    <button class="nf-btn" onclick="filterNotifs('friends',this)">✦ social</button>
+    <button class="nf-btn" onclick="filterNotifs('system',this)">⚙ system</button>
+  </div>
+
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-icon" id="toastIcon">◉</div><div class="toast-body"><div class="toast-title" id="toastTitle">NEXORA</div><div class="toast-msg" id="toastMsg"></div></div></div>
+<script src="nexora-core.js"></script>
+<script>
+'use strict';
+var user = NX.requireAuth(); if(!user) throw new Error('auth');
+NX.initCursor(); NX.initCanvas(); NX.populateNav('notifications');
+var tbN=document.getElementById('tbName'); if(tbN) tbN.textContent=user.username;
+var tbA=document.getElementById('tbAv');  if(tbA) tbA.textContent=user.username.charAt(0).toUpperCase();
+
+var ALL_NOTIFS = [
+  {id:'n1',type:'likes',    icon:'💜',text:'<strong>yuki</strong> liked your post "underground music recs for night people 🌙"',   time:Date.now()-120000,   unread:true,  link:'forums.html'},
+  {id:'n2',type:'comments', icon:'💬',text:'<strong>sleepyluna</strong> commented on your post "can\'t sleep again…"',             time:Date.now()-480000,   unread:true,  link:'forums.html'},
+  {id:'n3',type:'friends',  icon:'🌸',text:'<strong>cloudie</strong> sent you a friend request',                                    time:Date.now()-1800000,  unread:true,  link:'profile.html'},
+  {id:'n4',type:'likes',    icon:'💜',text:'<strong>pixelghost</strong> and <strong>2 others</strong> liked your post',             time:Date.now()-3600000,  unread:false, link:'forums.html'},
+  {id:'n5',type:'comments', icon:'💬',text:'<strong>kiro</strong> replied to your comment in #general-talk',                        time:Date.now()-7200000,  unread:false, link:'forums.html'},
+  {id:'n6',type:'system',   icon:'⭐',text:'You earned a new badge: <strong>Night Owl</strong> — active between midnight & 5am',    time:Date.now()-86400000, unread:false, link:'profile.html'},
+  {id:'n7',type:'friends',  icon:'✦', text:'<strong>beats</strong> started following you',                                           time:Date.now()-172800000,unread:false, link:'profile.html'},
+  {id:'n8',type:'system',   icon:'🎵',text:'New music rec trending in your area: cocteau twins — heaven or las vegas',              time:Date.now()-259200000,unread:false, link:'forums.html'},
+];
+var dismissed = [];
+var currentFilter = 'all';
+
+function filterNotifs(type, btn){
+  currentFilter = type;
+  document.querySelectorAll('.nf-btn').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  renderNotifs();
+}
+
+function renderNotifs(){
+  var list = document.getElementById('notifList');
+  if(!list) return;
+  var items = ALL_NOTIFS.filter(function(n){ return dismissed.indexOf(n.id)===-1; });
+  if(currentFilter!=='all') items = items.filter(function(n){ return n.type===currentFilter; });
+  if(items.length===0){ list.innerHTML='<div class="notif-empty">all caught up~ ✦<br><small style="color:var(--td);font-size:.62rem">no notifications in this category</small></div>'; updateCount(); return; }
+  list.innerHTML = items.map(function(n,i){
+    return '<div class="notif-card'+(n.unread?' unread':'')+'" id="nc-'+n.id+'" style="animation-delay:'+(i*0.06)+'s" onclick="goNotif(\''+n.link+'\',\''+n.id+'\')">' +
+      '<div class="notif-icon">'+n.icon+'</div>' +
+      '<div class="notif-body">' +
+        '<div class="notif-text">'+n.text+'</div>' +
+        '<div class="notif-time"><span class="online-dot" style="width:5px;height:5px;'+(n.unread?'':'background:var(--td);box-shadow:none;')+'"></span>'+NX.fmtTime(n.time)+'</div>' +
+      '</div>' +
+      '<button class="notif-dismiss" onclick="dismiss(event,\''+n.id+'\')">✕</button>' +
+    '</div>';
+  }).join('');
+  updateCount();
+}
+
+function goNotif(link, id){
+  var n = ALL_NOTIFS.find(function(x){ return x.id===id; });
+  if(n) n.unread = false;
+  updateCount();
+  window.location.href = link;
+}
+
+function dismiss(e, id){
+  e.stopPropagation();
+  dismissed.push(id);
+  var el = document.getElementById('nc-'+id);
+  if(el){ el.style.opacity='0'; el.style.transform='translateX(20px)'; el.style.transition='all .2s'; setTimeout(function(){ renderNotifs(); },220); }
+}
+
+function markAllRead(){
+  ALL_NOTIFS.forEach(function(n){ n.unread=false; });
+  updateCount(); renderNotifs();
+  NX.toast('✓','all notifications marked as read~');
+}
+
+function updateCount(){
+  var unread = ALL_NOTIFS.filter(function(n){ return n.unread && dismissed.indexOf(n.id)===-1; }).length;
+  var el = document.getElementById('unreadCount');
+  if(el) el.textContent = unread;
+}
+
+renderNotifs();
+
+</script>
+
+<script src="nexora-core.js"></script>
+<script src="nexora-cursor.js"></script>
+</body>
+</html>

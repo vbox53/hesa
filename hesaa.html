@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA · Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="hesaa.css" />
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Canvas for stars + particles -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- CRT scanline overlay -->
+  <div class="crt-overlay"></div>
+
+  <!-- Fog layer -->
+  <div class="fog-layer"></div>
+
+  <!-- Floating butterflies / symbols -->
+  <div class="floaters" id="floaters"></div>
+
+  <!-- ════════════════════════════════
+       MAIN AUTH CONTAINER
+  ════════════════════════════════ -->
+  <main class="auth-page">
+    <div class="auth-card" id="authCard">
+
+      <!-- ── LEFT: FORM PANEL ── -->
+      <div class="form-panel">
+
+        <!-- Brand -->
+        <div class="brand">
+          <span class="brand-logo">NEXORA</span>
+          <span class="brand-sub">✦ internet sanctuary ✦</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="tab active" id="tabLogin" onclick="switchTab('login')">sign in</button>
+          <button class="tab" id="tabRegister" onclick="switchTab('register')">create account</button>
+        </div>
+
+        <!-- Feedback messages -->
+        <div class="msg error" id="msgError"></div>
+        <div class="msg success" id="msgSuccess"></div>
+
+        <!-- ── LOGIN FORM ── -->
+        <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+
+          <div class="field-group">
+            <label class="field-label" for="loginUsername">Username or Email</label>
+            <div class="field-wrap">
+              <span class="field-icon">◈</span>
+              <input
+                type="text"
+                id="loginUsername"
+                class="field-input"
+                placeholder="enter your username…"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="loginPassword">Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">◆</span>
+              <input
+                type="password"
+                id="loginPassword"
+                class="field-input"
+                placeholder="••••••••"
+                autocomplete="off"
+              />
+              <button type="button" class="toggle-pw" id="toggleLoginPw" tabindex="-1">👁</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberMe" />
+              <span class="checkmark"></span>
+              Remember me
+            </label>
+            <button type="button" class="forgot-link" onclick="showForgot()">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <span class="btn-text">⚡ SIGN IN</span>
+            <span class="btn-shine"></span>
+          </button>
+
+          <p class="switch-hint">
+            No account yet?
+            <button type="button" class="inline-link" onclick="switchTab('register')">Sign up</button>
+          </p>
+
+        </form>
+
+        <!-- ── REGISTER FORM ── -->
+        <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)" autocomplete="off">
+
+          <div class="field-group">
+            <label class="field-label" for="regUsername">Username</label>
+            <div class="field-wrap">
+              <span class="field-icon">◈</span>
+              <input
+                type="text"
+                id="regUsername"
+                class="field-input"
+                placeholder="choose a username…"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="regEmail">Email</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉</span>
+              <input
+                type="email"
+                id="regEmail"
+                class="field-input"
+                placeholder="your@email.com"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="regPassword">Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">◆</span>
+              <input
+                type="password"
+                id="regPassword"
+                class="field-input"
+                placeholder="at least 6 characters"
+                autocomplete="off"
+              />
+              <button type="button" class="toggle-pw" id="toggleRegPw" tabindex="-1">👁</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="regConfirm">Confirm Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">◆</span>
+              <input
+                type="password"
+                id="regConfirm"
+                class="field-input"
+                placeholder="repeat password"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <span class="btn-text">✨ CREATE ACCOUNT</span>
+            <span class="btn-shine"></span>
+          </button>
+
+          <p class="switch-hint">
+            Already a member?
+            <button type="button" class="inline-link" onclick="switchTab('login')">Sign in</button>
+          </p>
+
+        </form>
+
+        <!-- Corner decorations -->
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+      </div>
+
+      <!-- ── RIGHT: PANDA PANEL ── -->
+      <div class="panda-panel" id="pandaPanel">
+
+        <!-- Orbit ring -->
+        <div class="orbit-ring"></div>
+
+        <!-- Glow halo -->
+        <div class="panda-halo"></div>
+
+        <!-- SVG Panda -->
+        <svg
+          id="pandaSvg"
+          class="panda-svg"
+          viewBox="0 0 260 260"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2d1154" />
+              <stop offset="100%" stop-color="#08021a" />
+            </radialGradient>
+            <radialGradient id="violetGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#9333ea" />
+              <stop offset="100%" stop-color="#1a0933" />
+            </radialGradient>
+            <radialGradient id="irisGrad" cx="40%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#c084fc" />
+              <stop offset="50%" stop-color="#8b2fc9" />
+              <stop offset="100%" stop-color="#4c1d95" />
+            </radialGradient>
+            <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="softGlow" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+
+          <!-- ── Outer circle background ── -->
+          <circle cx="130" cy="130" r="118" fill="url(#bgGrad)" stroke="#8b2fc9" stroke-width="2" filter="url(#glow)" />
+          <circle cx="130" cy="130" r="108" fill="none" stroke="rgba(139,47,201,0.18)" stroke-width="1" />
+
+          <!-- ── Ears ── -->
+          <ellipse cx="68" cy="58" rx="33" ry="30" fill="#111111" />
+          <ellipse cx="192" cy="58" rx="33" ry="30" fill="#111111" />
+          <!-- Ear violet inner -->
+          <ellipse cx="68" cy="59" rx="20" ry="18" fill="url(#violetGrad)" opacity="0.92" filter="url(#softGlow)" />
+          <ellipse cx="192" cy="59" rx="20" ry="18" fill="url(#violetGrad)" opacity="0.92" filter="url(#softGlow)" />
+
+          <!-- ── Head ── -->
+          <ellipse cx="130" cy="148" rx="84" ry="80" fill="#ebebeb" />
+          <ellipse cx="130" cy="156" rx="72" ry="68" fill="#f7f7f7" />
+
+          <!-- ── Eye patches (black markings) ── -->
+          <ellipse cx="97" cy="130" rx="26" ry="24" fill="#1c1c1c" />
+          <ellipse cx="163" cy="130" rx="26" ry="24" fill="#1c1c1c" />
+
+          <!-- ════ EYES OPEN ════ -->
+          <g id="eyesOpen">
+            <!-- Whites -->
+            <ellipse cx="97"  cy="131" rx="17" ry="16" fill="white" />
+            <ellipse cx="163" cy="131" rx="17" ry="16" fill="white" />
+            <!-- Irises -->
+            <ellipse id="lIris" cx="99"  cy="132" rx="11" ry="11" fill="url(#irisGrad)" />
+            <ellipse id="rIris" cx="165" cy="132" rx="11" ry="11" fill="url(#irisGrad)" />
+            <!-- Pupils -->
+            <ellipse id="lPupil" cx="100" cy="133" rx="6.5" ry="7.5" fill="#08021a" />
+            <ellipse id="rPupil" cx="166" cy="133" rx="6.5" ry="7.5" fill="#08021a" />
+            <!-- Gleam spots -->
+            <circle cx="104" cy="128" r="3" fill="white" opacity="0.95" />
+            <circle cx="170" cy="128" r="3" fill="white" opacity="0.95" />
+            <!-- Iris glow -->
+            <ellipse cx="99"  cy="132" rx="11" ry="11" fill="#8b2fc9" opacity="0.4" filter="url(#softGlow)" />
+            <ellipse cx="165" cy="132" rx="11" ry="11" fill="#8b2fc9" opacity="0.4" filter="url(#softGlow)" />
+          </g>
+
+          <!-- ════ EYES CLOSED ════ -->
+          <g id="eyesClosed" style="display:none">
+            <!-- Eyelid fills -->
+            <path d="M81 130 Q97 145 113 130 Z" fill="#2a2a2a" />
+            <path d="M147 130 Q163 145 179 130 Z" fill="#2a2a2a" />
+            <!-- Eyelid lines -->
+            <path d="M81 130 Q97 145 113 130" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <path d="M147 130 Q163 145 179 130" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <!-- Lashes -->
+            <line x1="85"  y1="128" x2="80"  y2="121" stroke="#555" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="97"  y1="124" x2="96"  y2="116" stroke="#555" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="109" y1="128" x2="114" y2="121" stroke="#555" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="151" y1="128" x2="146" y2="121" stroke="#555" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="163" y1="124" x2="162" y2="116" stroke="#555" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="175" y1="128" x2="180" y2="121" stroke="#555" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+
+          <!-- ── Angry eyebrows ── -->
+          <path d="M80 112 Q97 103 114 111" stroke="#2a2a2a" stroke-width="4.5" fill="none" stroke-linecap="round" />
+          <path d="M146 111 Q163 103 180 112" stroke="#2a2a2a" stroke-width="4.5" fill="none" stroke-linecap="round" />
+
+          <!-- ── Nose ── -->
+          <ellipse cx="130" cy="158" rx="12" ry="9" fill="#999" />
+          <ellipse cx="130" cy="157" rx="8"  ry="6" fill="#bbb" />
+
+          <!-- ── Grin (slightly evil) ── -->
+          <path d="M105 174 Q130 196 155 174" stroke="#777" stroke-width="3" fill="none" stroke-linecap="round" />
+          <!-- Teeth row -->
+          <path d="M110 178 Q130 190 150 178 Q130 186 110 178 Z" fill="white" opacity="0.9" />
+
+          <!-- ── Cheek blush ── -->
+          <ellipse cx="83"  cy="162" rx="14" ry="9" fill="#d946ef" opacity="0.22" />
+          <ellipse cx="177" cy="162" rx="14" ry="9" fill="#d946ef" opacity="0.22" />
+
+          <!-- ── Cyber collar ── -->
+          <rect x="107" y="218" width="46" height="10" rx="3" fill="#8b2fc9" opacity="0.7" />
+          <rect x="115" y="220" width="10" height="6" rx="1" fill="#d946ef" opacity="0.6" />
+          <rect x="135" y="220" width="10" height="6" rx="1" fill="#d946ef" opacity="0.6" />
+
+          <!-- ── Outer glow ring on face ── -->
+          <ellipse cx="130" cy="148" rx="84" ry="80" fill="none" stroke="#8b2fc9" stroke-width="1" opacity="0.2" filter="url(#glow)" />
+        </svg>
+
+        <!-- Panda label -->
+        <div class="panda-label">
+          <span class="panda-name">NEXORA GUARDIAN</span>
+          <span class="panda-sub">protecting your sanctuary</span>
+        </div>
+
+        <!-- Floating deco around panda -->
+        <div class="panda-deco" id="pandaDeco">
+          <span class="deco-item d1">🌙</span>
+          <span class="deco-item d2">✦</span>
+          <span class="deco-item d3">🦋</span>
+          <span class="deco-item d4">⭐</span>
+        </div>
+
+      </div>
+      <!-- /panda-panel -->
+
+    </div>
+    <!-- /auth-card -->
+
+    <!-- Bottom tagline -->
+    <div class="page-tagline">✦ WHERE INTERNET SOULS BELONG ✦</div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="nexora-supabase.js"></script>
+  <script src="hesaa.js"></script>
+</body>
+</html>

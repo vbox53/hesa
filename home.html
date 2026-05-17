@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA · Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=VT323&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="home.css" />
+</head>
+<body>
+
+  <!-- ── Custom cursor ── -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ── Background layers ── -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="crt-overlay"></div>
+  <div class="fog-layer"></div>
+  <div class="vignette"></div>
+
+  <!-- ════════════════════════════════════════
+       TOP NAVIGATION BAR
+  ════════════════════════════════════════ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <div class="logo-wrap">
+        <span class="logo-text">NEXORA</span>
+        <span class="logo-sub">sanctuary</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <div class="topbar-breadcrumb">
+        <span class="bc-icon">◈</span>
+        <span class="bc-text">home feed</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div style="display:flex;gap:2px;margin-right:10px">
+        <a href="home.html"          style="padding:6px 11px;background:rgba(139,47,201,.16);border:1px solid var(--br);border-radius:3px;color:var(--tb);font-size:.68px;font-size:.68rem;letter-spacing:.05em;cursor:none;font-family:'Share Tech Mono',monospace">⌂ home</a>
+        <a href="chat.html"          style="padding:6px 11px;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--td);font-size:.68rem;letter-spacing:.05em;cursor:none;font-family:'Share Tech Mono',monospace;transition:all .22s" onmouseover="this.style.background='rgba(139,47,201,.12)';this.style.color='var(--tb)'" onmouseout="this.style.background='transparent';this.style.color='var(--td)'">◎ chat</a>
+        <a href="forums.html"        style="padding:6px 11px;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--td);font-size:.68rem;letter-spacing:.05em;cursor:none;font-family:'Share Tech Mono',monospace;transition:all .22s" onmouseover="this.style.background='rgba(139,47,201,.12)';this.style.color='var(--tb)'" onmouseout="this.style.background='transparent';this.style.color='var(--td)'">◈ forums</a>
+        <a href="profile.html"       style="padding:6px 11px;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--td);font-size:.68rem;letter-spacing:.05em;cursor:none;font-family:'Share Tech Mono',monospace;transition:all .22s" onmouseover="this.style.background='rgba(139,47,201,.12)';this.style.color='var(--tb)'" onmouseout="this.style.background='transparent';this.style.color='var(--td)'">◇ profile</a>
+        <a href="settings.html"      style="padding:6px 11px;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--td);font-size:.68rem;letter-spacing:.05em;cursor:none;font-family:'Share Tech Mono',monospace;transition:all .22s" onmouseover="this.style.background='rgba(139,47,201,.12)';this.style.color='var(--tb)'" onmouseout="this.style.background='transparent';this.style.color='var(--td)'">⚙ settings</a>
+        <a href="notifications.html" style="padding:6px 11px;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--td);font-size:.68rem;letter-spacing:.05em;cursor:none;font-family:'Share Tech Mono',monospace;transition:all .22s" onmouseover="this.style.background='rgba(139,47,201,.12)';this.style.color='var(--tb)'" onmouseout="this.style.background='transparent';this.style.color='var(--td)'">◉ notifs</a>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="search nexora…" />
+        <kbd class="search-kbd">ESC</kbd>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="topbar-btn notif-btn" id="notifBtn" title="Notifications" onclick="window.location.href='notifications.html'">
+        <span class="btn-icon">◉</span>
+        <span class="notif-badge" id="notifBadge">3</span>
+      </button>
+      <button class="topbar-btn" title="Chat" onclick="window.location.href='chat.html'">
+        <span class="btn-icon">✉</span>
+      </button>
+      <div class="topbar-profile" id="topbarProfile" onclick="window.location.href='profile.html'" style="cursor:none">
+        <div class="tp-avatar" id="topbarAvatar">?</div>
+        <div class="tp-info">
+          <span class="tp-name" id="topbarName">loading…</span>
+          <span class="tp-status"><span class="status-dot"></span>online</span>
+        </div>
+        <span class="tp-arrow">▾</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════
+       MAIN LAYOUT WRAPPER
+  ════════════════════════════════════════ -->
+  <div class="layout-wrapper">
+
+    <!-- ──────────────────────────────────────
+         LEFT SIDEBAR
+    ────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- User mini-card -->
+      <div class="sidebar-usercard">
+        <div class="suc-banner"></div>
+        <div class="suc-av" id="sidebarAvatar">?</div>
+        <div class="suc-name" id="sidebarName">—</div>
+        <div class="suc-role" id="sidebarRole">dreamer</div>
+        <div class="suc-stats">
+          <div class="suc-stat"><span class="suc-n" id="sidebarPoints">0</span><span class="suc-l">points</span></div>
+          <div class="suc-stat"><span class="suc-n" id="sidebarPosts">0</span><span class="suc-l">posts</span></div>
+          <div class="suc-stat"><span class="suc-n">12</span><span class="suc-l">friends</span></div>
+        </div>
+      </div>
+
+      <!-- Nav items -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">NAVIGATE</div>
+
+        <a href="home.html"   class="nav-item active" data-tooltip="Home">
+          <span class="nav-icon">⌂</span>
+          <span class="nav-label">Home</span>
+          <span class="nav-active-bar"></span>
+        </a>
+        <a href="chat.html"   class="nav-item" data-tooltip="Chat">
+          <span class="nav-icon">◎</span>
+          <span class="nav-label">Chat</span>
+          <span class="nav-badge">5</span>
+        </a>
+        <a href="forums.html" class="nav-item" data-tooltip="Forums">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">Forums</span>
+        </a>
+        <a href="profile.html" class="nav-item" data-tooltip="Profile">
+          <span class="nav-icon">◇</span>
+          <span class="nav-label">Profile</span>
+        </a>
+        <a href="settings.html" class="nav-item" data-tooltip="Settings">
+          <span class="nav-icon">⚙</span>
+          <span class="nav-label">Settings</span>
+        </a>
+        <a href="notifications.html" class="nav-item" data-tooltip="Notifications" id="navNotif">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">Notifications</span>
+          <span class="nav-badge">3</span>
+        </a>
+
+        <div class="nav-section-label" style="margin-top:18px">EXPLORE</div>
+
+        <a href="#" class="nav-item" data-tooltip="Trending">
+          <span class="nav-icon">▲</span>
+          <span class="nav-label">Trending</span>
+        </a>
+        <a href="#" class="nav-item" data-tooltip="Members">
+          <span class="nav-icon">✦</span>
+          <span class="nav-label">Members</span>
+        </a>
+        <a href="#" class="nav-item" data-tooltip="Events">
+          <span class="nav-icon">◆</span>
+          <span class="nav-label">Events</span>
+        </a>
+      </nav>
+
+      <!-- Quick stats -->
+      <div class="sidebar-stats-panel">
+        <div class="sp-title">SERVER STATUS</div>
+        <div class="sp-row">
+          <span class="sp-label">online users</span>
+          <span class="sp-value online-count" id="onlineCount">97</span>
+        </div>
+        <div class="sp-row">
+          <span class="sp-label">active rooms</span>
+          <span class="sp-value">12</span>
+        </div>
+        <div class="sp-row">
+          <span class="sp-label">posts today</span>
+          <span class="sp-value" id="postsToday">0</span>
+        </div>
+        <div class="sp-bar-wrap">
+          <div class="sp-bar-label">server load</div>
+          <div class="sp-bar"><div class="sp-bar-fill" style="width:42%"></div></div>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <button class="sidebar-logout" onclick="doLogout()">
+        <span>⏏</span> logout
+      </button>
+
+    </aside>
+    <!-- /sidebar -->
+
+    <!-- ──────────────────────────────────────
+         MAIN CONTENT
+    ────────────────────────────────────── -->
+    <main class="main-content" id="mainContent">
+
+      <!-- Welcome hero banner -->
+      <div class="hero-banner" id="heroBanner">
+        <div class="hero-bg"></div>
+        <div class="hero-moon">🌕</div>
+        <div class="hero-stars" id="heroStars"></div>
+        <div class="hero-body">
+          <div class="hero-greeting" id="heroGreeting">welcome back</div>
+          <div class="hero-name" id="heroName">loading…</div>
+          <div class="hero-sub">a place for lost souls · chat, share, be free</div>
+          <div class="hero-actions">
+            <button class="btn-hero-primary" onclick="scrollToFeed()">
+              <span>◈</span> explore feed
+            </button>
+            <button class="btn-hero-ghost" onclick="window.location.href='chat.html'">
+              <span>◎</span> open chat
+            </button>
+          </div>
+        </div>
+        <div class="hero-deco">
+          <span class="hd-item hd1">🦋</span>
+          <span class="hd-item hd2">✦</span>
+          <span class="hd-item hd3">🌙</span>
+          <span class="hd-item hd4">⭐</span>
+        </div>
+      </div>
+
+      <!-- Quick stats row -->
+      <div class="quick-stats-row">
+        <div class="qs-card">
+          <div class="qs-icon">👥</div>
+          <div class="qs-info">
+            <div class="qs-value" id="qsMembers">2,541</div>
+            <div class="qs-label">members</div>
+          </div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon">📝</div>
+          <div class="qs-info">
+            <div class="qs-value" id="qsPosts">364K</div>
+            <div class="qs-label">total posts</div>
+          </div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon">🟢</div>
+          <div class="qs-info">
+            <div class="qs-value" id="qsOnline">97</div>
+            <div class="qs-label">online now</div>
+          </div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon">💬</div>
+          <div class="qs-info">
+            <div class="qs-value">28.5K</div>
+            <div class="qs-label">topics</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Create post -->
+      <div class="create-post-box" id="createPostBox">
+        <div class="cpb-avatar" id="cpbAvatar">?</div>
+        <div class="cpb-input-wrap">
+          <input
+            type="text"
+            class="cpb-input"
+            id="cpbInput"
+            placeholder="what's on your mind tonight…"
+          />
+        </div>
+        <button class="cpb-btn" id="cpbBtn" onclick="openPostModal()">
+          <span>✦</span> post
+        </button>
+      </div>
+
+      <!-- Post modal overlay -->
+      <div class="modal-overlay" id="postModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <span class="modal-title">✦ CREATE POST</span>
+            <button class="modal-close" onclick="closePostModal()">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="modal-field">
+              <label class="modal-label">Title</label>
+              <input type="text" class="modal-input" id="modalTitle" placeholder="give your post a title…" />
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Category</label>
+              <select class="modal-input" id="modalCategory">
+                <option value="General">General</option>
+                <option value="Anime & Manga">Anime & Manga</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Art & Design">Art & Design</option>
+                <option value="Music">Music</option>
+                <option value="Midnight Talks">Midnight Talks</option>
+                <option value="Programming">Programming</option>
+                <option value="Horror">Horror</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Content</label>
+              <textarea class="modal-textarea" id="modalBody" placeholder="write something beautiful…"></textarea>
+            </div>
+            <div class="modal-actions">
+              <button class="btn-modal-submit" onclick="submitPost()">
+                <span>📮</span> publish
+              </button>
+              <button class="btn-modal-cancel" onclick="closePostModal()">cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section header -->
+      <div class="section-header" id="feedAnchor">
+        <div class="sh-left">
+          <span class="sh-icon">◈</span>
+          <span class="sh-title">LATEST POSTS</span>
+        </div>
+        <div class="sh-right">
+          <button class="sh-filter active" data-filter="all"   onclick="filterPosts('all',this)">all</button>
+          <button class="sh-filter"        data-filter="trending" onclick="filterPosts('trending',this)">trending</button>
+          <button class="sh-filter"        data-filter="mine"  onclick="filterPosts('mine',this)">mine</button>
+        </div>
+      </div>
+
+      <!-- Posts feed -->
+      <div class="posts-feed" id="postsFeed">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Section: Forum categories -->
+      <div class="section-header" style="margin-top:30px">
+        <div class="sh-left"><span class="sh-icon">◆</span><span class="sh-title">FORUM ROOMS</span></div>
+        <div class="sh-right"><a href="forums.html" class="sh-link">view all →</a></div>
+      </div>
+
+      <div class="forum-grid">
+        <div class="forum-card" onclick="window.location.href='forums.html'">
+          <div class="fc-icon">💜</div>
+          <div class="fc-info">
+            <div class="fc-name">general talk</div>
+            <div class="fc-desc">anything and everything</div>
+          </div>
+          <div class="fc-stats">
+            <span class="fc-count">8.2K</span>
+            <span class="fc-label">topics</span>
+          </div>
+          <div class="fc-live"><span class="live-dot"></span>live</div>
+        </div>
+        <div class="forum-card" onclick="window.location.href='forums.html'">
+          <div class="fc-icon">🌸</div>
+          <div class="fc-info">
+            <div class="fc-name">anime & manga</div>
+            <div class="fc-desc">discuss your faves</div>
+          </div>
+          <div class="fc-stats">
+            <span class="fc-count">5.4K</span>
+            <span class="fc-label">topics</span>
+          </div>
+          <div class="fc-live"><span class="live-dot"></span>live</div>
+        </div>
+        <div class="forum-card" onclick="window.location.href='forums.html'">
+          <div class="fc-icon">🎮</div>
+          <div class="fc-info">
+            <div class="fc-name">gaming</div>
+            <div class="fc-desc">news, reviews, tips</div>
+          </div>
+          <div class="fc-stats">
+            <span class="fc-count">6.1K</span>
+            <span class="fc-label">topics</span>
+          </div>
+          <div class="fc-live"><span class="live-dot"></span>live</div>
+        </div>
+        <div class="forum-card" onclick="window.location.href='forums.html'">
+          <div class="fc-icon">🌙</div>
+          <div class="fc-info">
+            <div class="fc-name">midnight talks</div>
+            <div class="fc-desc">souls awake at 3am</div>
+          </div>
+          <div class="fc-stats">
+            <span class="fc-count">2.7K</span>
+            <span class="fc-label">topics</span>
+          </div>
+          <div class="fc-live"><span class="live-dot live-hot"></span>hot</div>
+        </div>
+        <div class="forum-card" onclick="window.location.href='forums.html'">
+          <div class="fc-icon">🎨</div>
+          <div class="fc-info">
+            <div class="fc-name">art & design</div>
+            <div class="fc-desc">share your creations</div>
+          </div>
+          <div class="fc-stats">
+            <span class="fc-count">3.2K</span>
+            <span class="fc-label">topics</span>
+          </div>
+          <div class="fc-live"><span class="live-dot"></span>live</div>
+        </div>
+        <div class="forum-card" onclick="window.location.href='forums.html'">
+          <div class="fc-icon">💀</div>
+          <div class="fc-info">
+            <div class="fc-name">horror & mystery</div>
+            <div class="fc-desc">dark stories await</div>
+          </div>
+          <div class="fc-stats">
+            <span class="fc-count">1.8K</span>
+            <span class="fc-label">topics</span>
+          </div>
+          <div class="fc-live"><span class="live-dot live-hot"></span>active</div>
+        </div>
+      </div>
+
+      <!-- Online users grid — REMOVED (was appearing as unwanted bottom element) -->
+
+    </main>
+    <!-- /main-content -->
+
+    <!-- ──────────────────────────────────────
+         RIGHT WIDGETS
+    ────────────────────────────────────── -->
+    <aside class="right-widgets">
+
+      <!-- Profile card -->
+      <div class="widget profile-widget">
+        <div class="pw-banner-right"></div>
+        <div class="pw-av-right" id="widgetAvatar">?</div>
+        <div class="pw-name-right" id="widgetName">—</div>
+        <div class="pw-role-right" id="widgetRole">dreamer</div>
+        <div class="pw-badges">
+          <span class="pw-badge b-violet">⭐ early</span>
+          <span class="pw-badge b-pink">🌙 night owl</span>
+          <span class="pw-badge b-gold">👑 vip</span>
+        </div>
+        <div class="pw-stats-row">
+          <div class="pwr-stat"><b id="wPoints">0</b><span>pts</span></div>
+          <div class="pwr-stat"><b id="wPosts">0</b><span>posts</span></div>
+          <div class="pwr-stat"><b>12</b><span>friends</span></div>
+        </div>
+        <a href="profile.html" class="pw-edit-btn">✏ edit profile</a>
+      </div>
+
+      <!-- Music player widget -->
+      <div class="widget music-widget">
+        <div class="mw-header">
+          <span class="mw-title">◎ NOW PLAYING</span>
+          <div class="mw-dots">
+            <span class="mwd" style="background:#ff5f57"></span>
+            <span class="mwd" style="background:#febc2e"></span>
+            <span class="mwd" style="background:#28c840"></span>
+          </div>
+        </div>
+        <div class="mw-body">
+          <div class="mw-album" id="mwAlbum">
+            <div class="mw-album-inner" id="mwAlbumInner">🎵</div>
+          </div>
+          <div class="mw-info">
+            <div class="mw-track"  id="mwTrack">change (in the house of flies)</div>
+            <div class="mw-artist" id="mwArtist">deftones</div>
+          </div>
+        </div>
+        <div class="mw-progress-wrap" onclick="seekTrack(event,this)">
+          <div class="mw-progress"><div class="mw-prog-fill" id="mwFill"></div></div>
+          <div class="mw-time-row">
+            <span id="mwCur">0:00</span>
+            <span id="mwTot">0:00</span>
+          </div>
+        </div>
+        <div class="mw-controls">
+          <button class="mwc" onclick="prevTrack()" title="Previous">⏮</button>
+          <button class="mwc mwc-play" id="mwPlayBtn" onclick="togglePlay()">▶</button>
+          <button class="mwc" onclick="nextTrack()" title="Next">⏭</button>
+          <button class="mwc" id="mwMuteBtn" onclick="toggleMute()" title="Mute">🔊</button>
+        </div>
+        <div class="mw-playlist" id="mwPlaylist">
+          <!-- Rendered by JS -->
+        </div>
+        <button class="mw-pl-toggle" onclick="togglePlaylist()">◈ playlist</button>
+      </div>
+
+      <!-- Online friends widget -->
+      <div class="widget friends-widget">
+        <div class="w-header">
+          <span class="w-title">✦ ONLINE FRIENDS</span>
+          <span class="w-count" id="friendsCount">7 online</span>
+        </div>
+        <div class="friends-list" id="friendsList">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Activity feed widget -->
+      <div class="widget activity-widget">
+        <div class="w-header">
+          <span class="w-title">◉ ACTIVITY</span>
+        </div>
+        <div class="activity-feed" id="activityFeed">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Featured rooms -->
+      <div class="widget rooms-widget">
+        <div class="w-header">
+          <span class="w-title">◆ FEATURED ROOMS</span>
+        </div>
+        <div class="rooms-list">
+          <div class="room-item" onclick="window.location.href='chat.html'">
+            <div class="room-icon">💜</div>
+            <div class="room-info">
+              <div class="room-name"># general</div>
+              <div class="room-meta">97 active now</div>
+            </div>
+            <div class="room-join">join →</div>
+          </div>
+          <div class="room-item" onclick="window.location.href='chat.html'">
+            <div class="room-icon">🌙</div>
+            <div class="room-info">
+              <div class="room-name"># 3am-talks</div>
+              <div class="room-meta">45 active now</div>
+            </div>
+            <div class="room-join">join →</div>
+          </div>
+          <div class="room-item" onclick="window.location.href='chat.html'">
+            <div class="room-icon">🎵</div>
+            <div class="room-info">
+              <div class="room-name"># music-recs</div>
+              <div class="room-meta">28 active now</div>
+            </div>
+            <div class="room-join">join →</div>
+          </div>
+          <div class="room-item" onclick="window.location.href='chat.html'">
+            <div class="room-icon">🎮</div>
+            <div class="room-info">
+              <div class="room-name"># gaming</div>
+              <div class="room-meta">62 active now</div>
+            </div>
+            <div class="room-join">join →</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+    <!-- /right-widgets -->
+
+  </div>
+  <!-- /layout-wrapper -->
+
+  <!-- ── Toast notification ── -->
+  <div class="toast" id="toast">
+    <div class="toast-icon" id="toastIcon">✦</div>
+    <div class="toast-body">
+      <div class="toast-title" id="toastTitle">NEXORA</div>
+      <div class="toast-msg"   id="toastMsg"></div>
+    </div>
+  </div>
+
+  <!-- ── Notification dropdown ── -->
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="nd-header">
+      <span>◉ NOTIFICATIONS</span>
+      <button onclick="clearNotifs()">clear all</button>
+    </div>
+    <div class="nd-list" id="ndList">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="nexora-supabase.js"></script>
+  <script src="nexora-social.js"></script>
+  <script src="nexora-cursor.js"></script>
+  <script src="nexora-core.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

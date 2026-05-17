@@ -1,0 +1,426 @@
+/* ═══════════════════════════════════════════════════════
+   forums-themes.css
+   Dynamic category themes for NEXORA Forums.
+   Applied via data-theme attribute on <body>.
+   Each theme overrides CSS variables only —
+   layout and structure stay identical.
+═══════════════════════════════════════════════════════ */
+
+/* ── Theme transition ── */
+body {
+  transition:
+    background-color .45s ease,
+    color .3s ease;
+}
+.theme-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: var(--r);
+  margin-bottom: 14px;
+  border: 1px solid;
+  font-size: .78rem;
+  animation: themeBannerIn .4s ease both;
+  position: relative;
+  overflow: hidden;
+}
+@keyframes themeBannerIn {
+  from { opacity:0; transform:translateY(-8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.theme-banner-icon { font-size: 1.6rem; flex-shrink: 0; }
+.theme-banner-title {
+  font-family: var(--fd);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.theme-banner-desc { font-size: .65rem; opacity: .75; margin-top: 2px; }
+.theme-banner-deco {
+  position: absolute;
+  right: 14px;
+  font-size: 2.8rem;
+  opacity: .12;
+  line-height: 1;
+  pointer-events: none;
+}
+.theme-banner::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  opacity: .6;
+}
+
+/* ══════════════════════════════════════
+   DEFAULT (cyber / all categories)
+══════════════════════════════════════ */
+body[data-theme="default"] {
+  --theme-accent:  #8b2fc9;
+  --theme-accent2: #d946ef;
+  --theme-glow:    rgba(139,47,201,.45);
+  --theme-bg:      rgba(16,5,38,.82);
+  --theme-border:  rgba(139,47,201,.42);
+  --theme-text:    #d8b4fe;
+}
+
+/* ══════════════════════════════════════
+   HORROR & MYSTERY
+══════════════════════════════════════ */
+body[data-theme="horror"] {
+  --theme-accent:  #dc2626;
+  --theme-accent2: #991b1b;
+  --theme-glow:    rgba(220,38,38,.5);
+  --theme-bg:      rgba(10,2,2,.92);
+  --theme-border:  rgba(220,38,38,.4);
+  --theme-text:    #fca5a5;
+}
+
+body[data-theme="horror"] .post-card {
+  border-color: rgba(220,38,38,.25) !important;
+  background: rgba(10,2,2,.75) !important;
+}
+body[data-theme="horror"] .post-card:hover {
+  border-color: rgba(220,38,38,.6) !important;
+  box-shadow: 0 0 18px rgba(220,38,38,.28) !important;
+}
+body[data-theme="horror"] .post-card::before {
+  background: linear-gradient(90deg,transparent,#dc2626,transparent) !important;
+}
+body[data-theme="horror"] .pc-cat {
+  background: rgba(220,38,38,.18) !important;
+  border-color: rgba(220,38,38,.4) !important;
+  color: #fca5a5 !important;
+}
+body[data-theme="horror"] .btn-primary {
+  background: linear-gradient(135deg,#991b1b,#dc2626) !important;
+  box-shadow: 0 0 18px rgba(220,38,38,.4) !important;
+}
+body[data-theme="horror"] .sh-filter.active,
+body[data-theme="horror"] .sh-filter:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+body[data-theme="horror"] .panel-header,
+body[data-theme="horror"] .ep-head {
+  color: #dc2626 !important;
+}
+body[data-theme="horror"] .nav-item.active,
+body[data-theme="horror"] .nav-item:hover {
+  background: rgba(220,38,38,.16) !important;
+  border-color: rgba(220,38,38,.35) !important;
+}
+body[data-theme="horror"] .nav-item.active::before {
+  background: linear-gradient(180deg,#dc2626,#991b1b) !important;
+}
+body[data-theme="horror"] #bgCanvas { filter: hue-rotate(180deg) saturate(0.6); }
+
+.theme-banner[data-tb="horror"] {
+  background: rgba(20,3,3,.88);
+  border-color: rgba(220,38,38,.45);
+  color: #fca5a5;
+  box-shadow: 0 0 24px rgba(220,38,38,.2);
+}
+.theme-banner[data-tb="horror"]::before {
+  background: linear-gradient(90deg,transparent,#dc2626,transparent);
+}
+
+/* ══════════════════════════════════════
+   GAMING
+══════════════════════════════════════ */
+body[data-theme="gaming"] {
+  --theme-accent:  #22c55e;
+  --theme-accent2: #16a34a;
+  --theme-glow:    rgba(34,197,94,.45);
+  --theme-bg:      rgba(2,10,4,.9);
+  --theme-border:  rgba(34,197,94,.38);
+  --theme-text:    #86efac;
+}
+
+body[data-theme="gaming"] .post-card {
+  border-color: rgba(34,197,94,.22) !important;
+  background: rgba(2,10,4,.72) !important;
+}
+body[data-theme="gaming"] .post-card:hover {
+  border-color: rgba(34,197,94,.55) !important;
+  box-shadow: 0 0 18px rgba(34,197,94,.25) !important;
+}
+body[data-theme="gaming"] .post-card::before {
+  background: linear-gradient(90deg,transparent,#22c55e,transparent) !important;
+}
+body[data-theme="gaming"] .pc-cat {
+  background: rgba(34,197,94,.15) !important;
+  border-color: rgba(34,197,94,.4) !important;
+  color: #86efac !important;
+}
+body[data-theme="gaming"] .btn-primary {
+  background: linear-gradient(135deg,#16a34a,#22c55e) !important;
+  box-shadow: 0 0 18px rgba(34,197,94,.4) !important;
+}
+body[data-theme="gaming"] .sh-filter.active,
+body[data-theme="gaming"] .sh-filter:hover {
+  background: #22c55e !important;
+  border-color: #22c55e !important;
+  color: #000 !important;
+}
+body[data-theme="gaming"] .panel-header,
+body[data-theme="gaming"] .ep-head { color: #22c55e !important; }
+body[data-theme="gaming"] .nav-item.active::before {
+  background: linear-gradient(180deg,#22c55e,#16a34a) !important;
+}
+body[data-theme="gaming"] .sh-title { color: #86efac !important; }
+/* Pixel flicker effect */
+body[data-theme="gaming"]::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(34,197,94,.015) 2px,
+    rgba(34,197,94,.015) 4px
+  );
+}
+
+.theme-banner[data-tb="gaming"] {
+  background: rgba(2,12,5,.88);
+  border-color: rgba(34,197,94,.45);
+  color: #86efac;
+  box-shadow: 0 0 24px rgba(34,197,94,.2);
+  font-family: 'VT323', monospace;
+}
+.theme-banner[data-tb="gaming"]::before {
+  background: linear-gradient(90deg,transparent,#22c55e,transparent);
+}
+
+/* ══════════════════════════════════════
+   ANIME & MANGA (kawaii)
+══════════════════════════════════════ */
+body[data-theme="anime"] {
+  --theme-accent:  #f472b6;
+  --theme-accent2: #ec4899;
+  --theme-glow:    rgba(244,114,182,.45);
+  --theme-bg:      rgba(30,5,20,.88);
+  --theme-border:  rgba(244,114,182,.38);
+  --theme-text:    #fbcfe8;
+}
+
+body[data-theme="anime"] .post-card {
+  border-color: rgba(244,114,182,.22) !important;
+  background: rgba(25,3,16,.72) !important;
+}
+body[data-theme="anime"] .post-card:hover {
+  border-color: rgba(244,114,182,.6) !important;
+  box-shadow: 0 0 18px rgba(244,114,182,.25) !important;
+}
+body[data-theme="anime"] .post-card::before {
+  background: linear-gradient(90deg,transparent,#f472b6,transparent) !important;
+}
+body[data-theme="anime"] .pc-cat {
+  background: rgba(244,114,182,.15) !important;
+  border-color: rgba(244,114,182,.4) !important;
+  color: #fbcfe8 !important;
+}
+body[data-theme="anime"] .btn-primary {
+  background: linear-gradient(135deg,#be185d,#f472b6) !important;
+  box-shadow: 0 0 18px rgba(244,114,182,.4) !important;
+}
+body[data-theme="anime"] .sh-filter.active,
+body[data-theme="anime"] .sh-filter:hover {
+  background: #f472b6 !important;
+  border-color: #f472b6 !important;
+  color: #fff !important;
+}
+body[data-theme="anime"] .panel-header,
+body[data-theme="anime"] .ep-head { color: #f472b6 !important; }
+body[data-theme="anime"] .nav-item.active::before {
+  background: linear-gradient(180deg,#f472b6,#be185d) !important;
+}
+
+.theme-banner[data-tb="anime"] {
+  background: rgba(28,3,18,.88);
+  border-color: rgba(244,114,182,.45);
+  color: #fbcfe8;
+  box-shadow: 0 0 24px rgba(244,114,182,.2);
+}
+.theme-banner[data-tb="anime"]::before {
+  background: linear-gradient(90deg,transparent,#f472b6,transparent);
+}
+
+/* ══════════════════════════════════════
+   MUSIC
+══════════════════════════════════════ */
+body[data-theme="music"] {
+  --theme-accent:  #a78bfa;
+  --theme-accent2: #7c3aed;
+  --theme-glow:    rgba(167,139,250,.45);
+  --theme-bg:      rgba(8,4,22,.9);
+  --theme-border:  rgba(167,139,250,.38);
+  --theme-text:    #ddd6fe;
+}
+
+body[data-theme="music"] .post-card {
+  border-color: rgba(167,139,250,.22) !important;
+}
+body[data-theme="music"] .post-card:hover {
+  border-color: rgba(167,139,250,.6) !important;
+  box-shadow: 0 0 18px rgba(167,139,250,.25) !important;
+}
+body[data-theme="music"] .pc-cat {
+  background: rgba(167,139,250,.15) !important;
+  border-color: rgba(167,139,250,.4) !important;
+  color: #ddd6fe !important;
+}
+body[data-theme="music"] .btn-primary {
+  background: linear-gradient(135deg,#7c3aed,#a78bfa) !important;
+}
+body[data-theme="music"] .panel-header { color: #a78bfa !important; }
+body[data-theme="music"] .nav-item.active::before {
+  background: linear-gradient(180deg,#a78bfa,#7c3aed) !important;
+}
+
+.theme-banner[data-tb="music"] {
+  background: rgba(8,4,22,.88);
+  border-color: rgba(167,139,250,.45);
+  color: #ddd6fe;
+  box-shadow: 0 0 24px rgba(167,139,250,.2);
+}
+.theme-banner[data-tb="music"]::before {
+  background: linear-gradient(90deg,transparent,#a78bfa,transparent);
+}
+
+/* ══════════════════════════════════════
+   ART & DESIGN
+══════════════════════════════════════ */
+body[data-theme="art"] {
+  --theme-accent:  #fb923c;
+  --theme-accent2: #ea580c;
+  --theme-glow:    rgba(251,146,60,.42);
+  --theme-bg:      rgba(12,6,2,.9);
+  --theme-border:  rgba(251,146,60,.35);
+  --theme-text:    #fed7aa;
+}
+
+body[data-theme="art"] .post-card {
+  border-color: rgba(251,146,60,.22) !important;
+}
+body[data-theme="art"] .post-card:hover {
+  border-color: rgba(251,146,60,.6) !important;
+  box-shadow: 0 0 18px rgba(251,146,60,.22) !important;
+}
+body[data-theme="art"] .pc-cat {
+  background: rgba(251,146,60,.15) !important;
+  border-color: rgba(251,146,60,.38) !important;
+  color: #fed7aa !important;
+}
+body[data-theme="art"] .btn-primary {
+  background: linear-gradient(135deg,#ea580c,#fb923c) !important;
+  box-shadow: 0 0 18px rgba(251,146,60,.38) !important;
+}
+body[data-theme="art"] .panel-header { color: #fb923c !important; }
+body[data-theme="art"] .nav-item.active::before {
+  background: linear-gradient(180deg,#fb923c,#ea580c) !important;
+}
+
+.theme-banner[data-tb="art"] {
+  background: rgba(14,6,2,.88);
+  border-color: rgba(251,146,60,.42);
+  color: #fed7aa;
+  box-shadow: 0 0 24px rgba(251,146,60,.18);
+}
+.theme-banner[data-tb="art"]::before {
+  background: linear-gradient(90deg,transparent,#fb923c,transparent);
+}
+
+/* ══════════════════════════════════════
+   PROGRAMMING
+══════════════════════════════════════ */
+body[data-theme="programming"] {
+  --theme-accent:  #38bdf8;
+  --theme-accent2: #0284c7;
+  --theme-glow:    rgba(56,189,248,.42);
+  --theme-bg:      rgba(2,6,14,.9);
+  --theme-border:  rgba(56,189,248,.35);
+  --theme-text:    #bae6fd;
+}
+
+body[data-theme="programming"] .post-card {
+  border-color: rgba(56,189,248,.2) !important;
+}
+body[data-theme="programming"] .post-card:hover {
+  border-color: rgba(56,189,248,.55) !important;
+  box-shadow: 0 0 18px rgba(56,189,248,.22) !important;
+}
+body[data-theme="programming"] .pc-cat {
+  background: rgba(56,189,248,.13) !important;
+  border-color: rgba(56,189,248,.38) !important;
+  color: #bae6fd !important;
+}
+body[data-theme="programming"] .btn-primary {
+  background: linear-gradient(135deg,#0284c7,#38bdf8) !important;
+}
+body[data-theme="programming"] .panel-header { color: #38bdf8 !important; }
+body[data-theme="programming"] .nav-item.active::before {
+  background: linear-gradient(180deg,#38bdf8,#0284c7) !important;
+}
+
+.theme-banner[data-tb="programming"] {
+  background: rgba(2,6,16,.9);
+  border-color: rgba(56,189,248,.42);
+  color: #bae6fd;
+  box-shadow: 0 0 24px rgba(56,189,248,.18);
+  font-family: 'Share Tech Mono', monospace;
+}
+.theme-banner[data-tb="programming"]::before {
+  background: linear-gradient(90deg,transparent,#38bdf8,transparent);
+}
+
+/* ══════════════════════════════════════
+   MIDNIGHT TALKS
+══════════════════════════════════════ */
+body[data-theme="midnight"] {
+  --theme-accent:  #818cf8;
+  --theme-accent2: #4338ca;
+  --theme-glow:    rgba(129,140,248,.42);
+  --theme-bg:      rgba(3,3,12,.95);
+  --theme-border:  rgba(129,140,248,.32);
+  --theme-text:    #c7d2fe;
+}
+
+body[data-theme="midnight"] .post-card {
+  border-color: rgba(129,140,248,.2) !important;
+}
+body[data-theme="midnight"] .post-card:hover {
+  border-color: rgba(129,140,248,.5) !important;
+  box-shadow: 0 0 18px rgba(129,140,248,.2) !important;
+}
+body[data-theme="midnight"] .btn-primary {
+  background: linear-gradient(135deg,#4338ca,#818cf8) !important;
+}
+body[data-theme="midnight"] .panel-header { color: #818cf8 !important; }
+body[data-theme="midnight"] .nav-item.active::before {
+  background: linear-gradient(180deg,#818cf8,#4338ca) !important;
+}
+
+.theme-banner[data-tb="midnight"] {
+  background: rgba(4,4,14,.9);
+  border-color: rgba(129,140,248,.38);
+  color: #c7d2fe;
+  box-shadow: 0 0 24px rgba(129,140,248,.15);
+}
+.theme-banner[data-tb="midnight"]::before {
+  background: linear-gradient(90deg,transparent,#818cf8,transparent);
+}
+
+/* ══════════════════════════════════════
+   GENERAL (default purple cyber)
+══════════════════════════════════════ */
+.theme-banner[data-tb="general"] {
+  background: rgba(16,5,38,.9);
+  border-color: rgba(139,47,201,.45);
+  color: #d8b4fe;
+  box-shadow: 0 0 24px rgba(139,47,201,.2);
+}
+.theme-banner[data-tb="general"]::before {
+  background: linear-gradient(90deg,transparent,#8b2fc9,transparent);
+}

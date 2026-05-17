@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>NEXORA · Forums</title>
+  <link rel="stylesheet" href="nexora-shared.css"/>
+  <link rel="stylesheet" href="forums.css"/>
+  <link rel="stylesheet" href="forums-themes.css"/>
+</head>
+<body>
+<div id="cursor-dot"></div><div id="cursor-ring"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="crt-overlay"></div><div class="fog-layer"></div><div class="vignette"></div>
+
+<header class="topbar">
+  <a href="home.html" class="logo-wrap" style="text-decoration:none"><span class="logo-text">NEXORA</span><span class="logo-sub">sanctuary</span></a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-breadcrumb"><span class="bc-icon">◈</span><span class="bc-text">forums</span></div>
+  <nav class="topbar-nav">
+    <a href="home.html"          class="tn-btn" data-page="home">⌂ home</a>
+    <a href="chat.html"          class="tn-btn" data-page="chat">◎ chat</a>
+    <a href="forums.html"        class="tn-btn active" data-page="forums">◈ forums</a>
+    <a href="profile.html"       class="tn-btn" data-page="profile">◇ profile</a>
+    <a href="settings.html"      class="tn-btn" data-page="settings">⚙ settings</a>
+    <a href="notifications.html" class="tn-btn" data-page="notifications">◉ notifs</a>
+  </nav>
+  <div class="topbar-right">
+    <a href="notifications.html" class="tb-icon-btn"><span>◉</span><span class="tb-badge">3</span></a>
+    <div class="tb-profile" onclick="window.location.href='profile.html'">
+      <div class="tb-av" id="tbAv">?</div>
+      <div><div class="tb-name" id="tbName">loading…</div><div class="tb-status"><span class="status-dot"></span>online</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-usercard">
+      <div class="suc-banner"></div>
+      <div class="suc-av" id="sidebarAvatar">?</div>
+      <div class="suc-name" id="sidebarName">—</div>
+      <div class="suc-role" id="sidebarRole">dreamer</div>
+    </div>
+    <div class="nav-section-label">CATEGORIES</div>
+    <div class="nav-item active" onclick="filterCategory('all')"><span class="nav-icon">💬</span><span class="nav-label">all categories</span></div>
+    <div class="nav-item" onclick="filterCategory('General')"><span class="nav-icon">💜</span><span class="nav-label">general</span></div>
+    <div class="nav-item" onclick="filterCategory('Anime & Manga')"><span class="nav-icon">🌸</span><span class="nav-label">anime & manga</span></div>
+    <div class="nav-item" onclick="filterCategory('Gaming')"><span class="nav-icon">🎮</span><span class="nav-label">gaming</span></div>
+    <div class="nav-item" onclick="filterCategory('Art & Design')"><span class="nav-icon">🎨</span><span class="nav-label">art & design</span></div>
+    <div class="nav-item" onclick="filterCategory('Music')"><span class="nav-icon">🎵</span><span class="nav-label">music</span></div>
+    <div class="nav-item" onclick="filterCategory('Programming')"><span class="nav-icon">💻</span><span class="nav-label">programming</span></div>
+    <div class="nav-item" onclick="filterCategory('Midnight Talks')"><span class="nav-icon">🌙</span><span class="nav-label">midnight talks</span></div>
+    <div class="nav-item" onclick="filterCategory('Horror & Mystery')"><span class="nav-icon">💀</span><span class="nav-label">horror</span></div>
+    <div class="nav-section-label" style="margin-top:10px">QUICK</div>
+    <a href="home.html"    class="nav-item" data-page="home"><span class="nav-icon">⌂</span><span class="nav-label">home</span></a>
+    <a href="chat.html"    class="nav-item" data-page="chat"><span class="nav-icon">◎</span><span class="nav-label">chat</span></a>
+    <a href="profile.html" class="nav-item" data-page="profile"><span class="nav-icon">◇</span><span class="nav-label">profile</span></a>
+    <button class="nav-item logout-nav" onclick="NX.logout()"><span class="nav-icon">⏏</span><span class="nav-label">logout</span></button>
+  </aside>
+
+  <main class="page-content">
+    <!-- Create post -->
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-header">✦ CREATE NEW POST</div>
+      <div class="panel-body" id="createPostForm">
+        <div class="form-row-2">
+          <div class="field-group" style="flex:2">
+            <label class="field-label">Title</label>
+            <input type="text" class="field-input" id="postTitle" placeholder="give your post a title…"/>
+          </div>
+          <div class="field-group" style="flex:1">
+            <label class="field-label">Category</label>
+            <select class="field-input" id="postCategory">
+              <option>General</option><option>Anime & Manga</option><option>Gaming</option>
+              <option>Art & Design</option><option>Music</option><option>Programming</option>
+              <option>Midnight Talks</option><option>Horror & Mystery</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Content</label>
+          <textarea class="field-textarea" id="postBody" placeholder="write something beautiful… ✦"></textarea>
+        </div>
+        <!-- Image preview area -->
+        <div id="postImgPreview" style="margin-bottom:8px"></div>
+        <!-- Hidden file input -->
+        <input type="file" id="postImgInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none"/>
+        <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-primary" id="createPostBtn" onclick="createPost()">📮 publish post</button>
+          <button class="btn-ghost" id="postImgBtn" onclick="document.getElementById('postImgInput').click()" style="padding:8px 14px;font-size:.68rem">📷 add image</button>
+          <span style="font-size:.62rem;color:var(--td);margin-left:auto">Ctrl+Enter to publish</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter + section header -->
+    <div class="section-header">
+      <div><span class="sh-icon">◈</span><span class="sh-title" id="feedTitle">ALL POSTS</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="sh-filter active" onclick="sortPosts('new',this)">newest</button>
+        <button class="sh-filter" onclick="sortPosts('top',this)">top liked</button>
+        <button class="sh-filter" onclick="sortPosts('mine',this)">mine</button>
+      </div>
+    </div>
+
+    <div id="forumFeed"></div>
+  </main>
+</div>
+
+<!-- Comment modal -->
+<div class="modal-overlay" id="commentModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modalPostTitle">COMMENTS</span>
+      <button class="modal-close" onclick="closeCommentModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalComments"></div>
+      <div class="field-group" style="margin-top:12px">
+        <textarea class="field-textarea" id="commentInput" placeholder="write a comment…" style="min-height:60px"></textarea>
+      </div>
+      <button class="btn-primary" onclick="submitComment()" style="width:100%">📮 post comment</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-icon" id="toastIcon">◈</div><div class="toast-body"><div class="toast-title" id="toastTitle">NEXORA</div><div class="toast-msg" id="toastMsg"></div></div></div>
+
+<script src="nexora-cursor.js"></script>
+<script src="nexora-core.js"></script>
+<script src="forums-themes.js"></script>
+<script src="forums.js"></script>
+</body>
+</html>
